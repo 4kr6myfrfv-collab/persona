@@ -1,0 +1,724 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#faf8f5">
+<title>人格分析 · 15题看穿你的角色</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:#faf8f5;
+    background-image:radial-gradient(120% 55% at 50% 0%,#eeebff 0%,rgba(250,248,245,0) 62%);
+    color:#22201d;-webkit-font-smoothing:antialiased;min-height:100vh;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 18px 36px;min-height:100vh;display:flex;flex-direction:column}
+  #home,#quiz{margin-top:auto;margin-bottom:auto;width:100%}
+  #result{width:100%;margin-top:4px}
+  .foot{margin-top:auto;padding-top:18px}
+  .progress{position:sticky;top:0;z-index:9;height:3px;background:rgba(0,0,0,.06);margin:-16px -18px 18px}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6f63f0,#a78bfa);transition:width .35s cubic-bezier(.4,0,.2,1)}
+  .card{background:#fff;border-radius:22px;padding:26px 20px;box-shadow:0 10px 40px -12px rgba(45,35,100,.16)}
+  .hide{display:none !important}
+  .kicker{font-size:12px;letter-spacing:.22em;color:#6f63f0;font-weight:600;margin-bottom:12px}
+  h1{font-size:29px;line-height:1.34;margin:0 0 12px;letter-spacing:-.5px;font-weight:800}
+  .sub{font-size:14.5px;line-height:1.7;color:#6b6560;margin:0 0 20px}
+  .btn{display:block;width:100%;border:0;border-radius:15px;padding:16px;font-size:16.5px;font-weight:700;
+       font-family:inherit;cursor:pointer;transition:transform .12s}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(135deg,#6f63f0,#8b7bf5);color:#fff;box-shadow:0 8px 22px -8px rgba(111,99,240,.7)}
+  .tiny{font-size:11.5px;color:#a09890;line-height:1.6;margin:16px 0 0;text-align:center}
+
+  .testcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;
+            border:1.5px solid #ece8e2;border-radius:18px;padding:18px 16px;margin-bottom:12px;
+            font-family:inherit;cursor:pointer;transition:all .16s}
+  .testcard:active,.testcard:hover{border-color:#6f63f0;background:#faf9ff;transform:translateY(-1px)}
+  .tc-emoji{font-size:26px;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+            background:#f4f2ff;border-radius:13px}
+  .tc-body{flex:1;min-width:0}
+  .tc-name{font-size:16px;font-weight:800;color:#2c2a27;margin-bottom:4px;letter-spacing:-.2px}
+  .tc-sub{font-size:12.5px;color:#918a83;line-height:1.5}
+  .tc-arrow{color:#c9c2ba;font-size:18px}
+
+  .qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;font-size:13px;color:#9a938c}
+  .link{background:none;border:0;font-size:17px;color:#9a938c;cursor:pointer;padding:4px 8px;font-family:inherit}
+  h2{font-size:20px;line-height:1.55;margin:0 0 24px;font-weight:700;letter-spacing:-.2px}
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{width:100%;text-align:left;background:#fff;border:1.5px solid #e9e5df;border-radius:16px;
+       padding:16px 17px;font-size:15.5px;line-height:1.5;color:#2c2a27;font-family:inherit;cursor:pointer;
+       transition:all .16s;display:flex;gap:11px;align-items:flex-start}
+  .opt:active,.opt:hover{border-color:#6f63f0;background:#f7f5ff}
+  .opt .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#ddd8d1;margin-top:8px;transition:background .16s}
+  .opt:hover .dot{background:#6f63f0}
+  .opt .lt{flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:#f1eeff;color:#6f63f0;
+           font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;
+           margin-top:-1px;transition:all .16s}
+  .opt:hover .lt{background:#6f63f0;color:#fff}
+  .fade-in{animation:fi .28s ease}
+  @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .typecode{font-size:11.5px;letter-spacing:.16em;color:#a09890;font-weight:600;margin-bottom:9px}
+  .typename{font-size:34px;font-weight:800;letter-spacing:-1px;margin:0 0 8px;
+            background:linear-gradient(135deg,#5b4ee8,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{font-size:12.5px;color:#6f63f0;font-weight:600;letter-spacing:.04em;margin-bottom:18px}
+  .teaser{font-size:15.5px;line-height:1.85;color:#3a3733;margin:0 0 24px;padding:15px 17px;
+          background:#faf9ff;border-left:3px solid #b9aeff;border-radius:0 12px 12px 0}
+  .axes{display:flex;flex-direction:column;gap:14px}
+  .axis-top{display:flex;justify-content:space-between;font-size:12.5px;color:#6b6560;margin-bottom:6px;font-weight:600}
+  .bar{height:7px;background:#eeece8;border-radius:99px;overflow:hidden}
+  .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#6f63f0,#a78bfa);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .divider{display:flex;align-items:center;gap:12px;margin:28px 0 18px;color:#b0a89f;font-size:12px;letter-spacing:.1em}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:#ece8e2}
+  .preview{max-height:240px;overflow:hidden;filter:blur(5px);opacity:.5;user-select:none;pointer-events:none}
+  .unlock{position:relative;margin-top:-44px}
+  .unlock::before{content:"";position:absolute;left:0;right:0;top:8px;height:66px;
+                  background:linear-gradient(180deg,rgba(255,255,255,.15),#fff 70%);pointer-events:none}
+  .unlock-inner{position:relative;background:#fff;border-radius:16px;padding:19px 15px 17px;
+                border:1.5px dashed #ddd6ff;margin-top:28px;text-align:center}
+  .lockrow{font-size:15px;font-weight:800;color:#2c2a27;margin-bottom:5px}
+  .unlock p{font-size:12.5px;color:#9a938c;margin:0 0 13px}
+  .codebox{display:flex;gap:8px}
+  #codeInput{flex:1;border:1.5px solid #e9e5df;border-radius:12px;padding:12px 13px;font-size:15px;
+             font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;outline:none;min-width:0}
+  #codeInput:focus{border-color:#6f63f0}
+  #unlockBtn{border:0;background:#6f63f0;color:#fff;border-radius:12px;padding:0 19px;font-size:14.5px;
+             font-weight:700;font-family:inherit;cursor:pointer}
+  .err{font-size:12px;color:#e05252;margin:9px 0 0;min-height:15px}
+  .report h3{font-size:14.5px;font-weight:800;margin:24px 0 9px;color:#2c2a27;display:flex;align-items:center;gap:8px}
+  .report h3::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#6f63f0,#a78bfa)}
+  .report p{font-size:15px;line-height:1.88;color:#3a3733;margin:0}
+  .report ul{margin:0;padding-left:0;list-style:none}
+  .report li{font-size:15px;line-height:1.82;color:#3a3733;margin-bottom:9px;padding-left:19px;position:relative}
+  .report li::before{content:"·";position:absolute;left:5px;color:#6f63f0;font-weight:900;font-size:20px;top:-3px}
+  .advlist{margin:0;padding:0;list-style:none;counter-reset:adv}
+  .advlist li{counter-increment:adv;position:relative;padding-left:34px;margin-bottom:12px;
+              font-size:15px;line-height:1.8;color:#3a3733}
+  .advlist li::before{content:counter(adv);position:absolute;left:0;top:4px;width:23px;height:23px;
+                      border-radius:50%;background:#f1eeff;color:#6f63f0;font-size:12px;font-weight:800;
+                      display:flex;align-items:center;justify-content:center}
+  .quotebox{margin-top:24px;padding:17px;background:#faf9ff;border-radius:14px;text-align:center}
+  .quotebox span{font-size:15.5px;font-weight:700;color:#5b4ee8;line-height:1.7}
+  .again{display:block;width:100%;margin-top:14px;background:none;border:1.5px solid #e9e5df;
+         border-radius:14px;padding:13px;font-size:14px;color:#8a837c;font-family:inherit;cursor:pointer}
+  .again:active{background:#faf9f7}
+  .foot{font-size:11px;color:#b3aca4;text-align:center;line-height:1.7}
+  .wxbar{background:#fff6e5;border:1px solid #ffddb0;border-radius:12px;padding:11px 13px;
+         font-size:12.5px;line-height:1.65;color:#8a5a12;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="progress"><div class="progress-fill" id="pf"></div></div>
+  <div id="wxbar" class="wxbar hide">微信里如果显示不全，点右上角「···」→「在浏览器打开」体验更好。</div>
+
+  <section id="home" class="card">
+    <div class="kicker">人格分析</div>
+    <h1>你是什么角色？</h1>
+    <p class="sub">15 道题，约 2 分钟。选一个开始，凭第一反应答最准。</p>
+    <div id="testList"></div>
+    <p class="tiny">结果仅供自我了解参考，不构成心理诊断或医疗建议</p>
+  </section>
+
+  <section id="quiz" class="card hide">
+    <div class="qhead">
+      <button class="link" id="backBtn" aria-label="上一题">←</button>
+      <span id="qnum">1 / 12</span>
+    </div>
+    <h2 id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <section id="result" class="card hide"></section>
+
+  <p class="foot" id="foot">© 人格分析 · 结果仅供自我了解，不构成心理诊断或医疗建议</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TESTS = [
+    {
+      id:'social',
+      emoji:'👥',
+      name:'你在人群里是什么角色',
+      sub:'15 题 · 社交人格 · 8 种类型',
+      axes:[['主动','被动'],['情感','理性'],['深度','广度']],
+      qs:[
+        {q:'走进一个全是陌生人的房间，你会——', x:0, a:'先找个人聊起来', b:'先站边上看看'},
+        {q:'群里冷场了，你——', x:0, a:'主动抛个话题', b:'等别人说'},
+        {q:'想见朋友的时候——', x:0, a:'我直接约', b:'等对方开口'},
+        {q:'聚会散场，要不要续摊——', x:0, a:'通常是我提议', b:'看大家的意思'},
+        {q:'朋友跟你吐槽，你第一反应是——', x:1, a:'跟着他一起骂', b:'帮他分析怎么办'},
+        {q:'判断一个人，你更靠——', x:1, a:'直觉和感觉', b:'行为和事实'},
+        {q:'看电影的时候你容易——', x:1, a:'入戏，跟着哭', b:'挑逻辑，出戏'},
+        {q:'吵架时你更在意——', x:1, a:'他有没有在乎我', b:'到底谁对谁错'},
+        {q:'你的朋友——', x:2, a:'不多，但都很熟', b:'挺多，泛泛也算'},
+        {q:'你更喜欢——', x:2, a:'两个人深聊', b:'一群人热闹'},
+        {q:'微信好友里——', x:2, a:'基本都认识', b:'很多只见过一面'},
+        {q:'不太熟的人约你，你——', x:2, a:'一般会推掉', b:'去看看也行'},
+        {q:'群里没人回消息，你——', x:0, a:'回一句救场', b:'装作没看见'},
+        {q:'朋友借钱不还，你——', x:1, a:'心里堵得慌', b:'先算清楚账'},
+        {q:'加了新同事微信，你——', x:2, a:'很少再单独聊', b:'会顺手聊几句'}
+      ],
+      types:{
+        '111':{name:'热源',tag:'主动 · 情感 · 深度',
+          teaser:'你的朋友不多，但每一个都被你认真对待过。你是那个张罗的人，也是散场后还在收拾的人。',
+          role:'你在小圈子里是中心，但这不是靠音量，是靠"你总记得每个人的事"。你不喜欢应付式的社交，宁愿花一晚上只听一个人讲。',
+          s:['你记得细节：谁在换工作、谁上次提过家里的事。',
+             '你能让拘谨的人放松下来，而且不显得刻意。',
+             '你对朋友的事上心，答应的事一定做到。'],
+          b:['你付出得多，也期待被同样对待，落差来的时候会很伤。',
+             '你把"关系好"当成默认，别人可能只当成"认识"。',
+             '你不擅长扩展新圈子，熟人之外你会发怵。'],
+          match:'掌局者（帮你把圈子打开）、旁观者（给你不带情绪的信息）',
+          adv:['试着把「我帮你」换成「你需要我做什么」，少替别人做决定。', '每个月主动认识一个圈子外的人，别让熟人圈成为唯一入口。', '你付出的部分要说出来，不说就等于没发生。'],
+          line:'你把朋友当家人，但要记得不是所有人都这么算。'},
+        '110':{name:'聚光者',tag:'主动 · 情感 · 广度',
+          teaser:'你到哪儿都能聊开，散场时微信里多了七八个人。人群是你的主场。',
+          role:'你是气氛的来源。你在的场合不会冷，你能同时照顾三四个人的情绪，还能让人觉得被单独看见了。',
+          s:['破冰快，和陌生人三句话就能聊到一块。',
+             '情绪能量高，能把沉闷的局带起来。',
+             '你让人舒服，因为你是真的对人有兴趣。'],
+          b:['关系很多，但深夜能打电话的没几个。',
+             '你答应得太快，后来精力不够，只能敷衍。',
+             '你怕冷场，用说话填满安静，反而听不到真话。'],
+          match:'深潜者（给你一段能沉下去的关系）、谋士（帮你看清人）',
+          adv:['挑三个人，把关系从「认识」推到「能托事」。', '答应之前先看一眼日程，拒绝一次不会失去朋友。', '练习在饭桌上留一次不接话，你会听到更多真话。'],
+          line:'你认识很多人，但你需要的是被几个人真正认识。'},
+        '101':{name:'谋士',tag:'主动 · 理性 · 深度',
+          teaser:'你话不多，但你一开口，大家会停下来听。朋友遇到事，第一个找的往往是你。',
+          role:'你是朋友圈里的决策支持系统。你不凑热闹，但你记得每个人的处境，也能在关键时候给出一句能落地的话。',
+          s:['看得准，能一眼找到问题的真正卡点。',
+             '不说废话，给的建议通常能执行。',
+             '被信任，因为你不传话、不站队、不评价。'],
+          b:['你太习惯解决问题，别人只想被安慰时，你会显得冷。',
+             '你不太主动联系，关系是靠别人在维持。',
+             '你把情绪当成需要处理的东西，而不是需要表达的东西。'],
+          match:'热源（替你把关心说出口）、共鸣者（接得住你的沉默）',
+          adv:['有人吐槽时先问一句「你想让我听着，还是想一起想办法」。', '每周主动联系一个人，别总等人来找你。', '把分析收一收，先说一句「这事确实挺难的」。'],
+          line:'你不需要变热情，只需要偶尔把分析关掉。'},
+        '100':{name:'掌局者',tag:'主动 · 理性 · 广度',
+          teaser:'你是那个认识很多人、也知道谁能帮谁的人。你不一定最热闹，但局通常是你攒的。',
+          role:'你的核心能力是连接。你手里有一张别人看不见的关系地图，知道谁缺什么、谁能给什么。',
+          s:['攒局能力强，能迅速把对的人凑到一起。',
+             '判断人准，你知道谁靠谱、谁只是会说。',
+             '不怕主动，也不怕被拒绝。'],
+          b:['关系偏"有用"，久了会觉得自己没有真正的朋友。',
+             '你在意效率和结果，容易让人觉得你在"经营"他。',
+             '答应得多，但深度参与得少。'],
+          match:'树洞（让你卸下功能性）、聚光者（帮你把气氛做软）',
+          adv:['挑两段关系，去掉「有用」的部分，只是单纯来往。', '攒局之后留一次单独吃饭，深关系都是两个人建的。', '别把每个人都当资源，对方是能感觉到的。'],
+          line:'你能连接所有人，但别把自己也当成一个节点。'},
+        '011':{name:'树洞',tag:'被动 · 情感 · 深度',
+          teaser:'别人愿意跟你讲心里话，你不抢话，但你接得住。',
+          role:'你是那种"不主动但一直在"的人。你不制造话题，但你是很多人情绪的安全出口。',
+          s:['你的倾听是真的在听，不是等着轮到自己说。',
+             '你不评价，所以别人敢说真话。',
+             '关系少而稳，一旦建立就很难断。'],
+          b:['你承接了太多别人的情绪，自己的没地方放。',
+             '你不主动，常常被"想起来"才被联系。',
+             '你把"不麻烦别人"当美德，其实是在推开人。'],
+          match:'热源（会主动来找你的人）、掌局者（帮你打开圈子）',
+          adv:['学着说「我今天也挺累的」，让别人也有机会接住你。', '每个月主动约一次人，哪怕只发一句「最近怎么样」。', '给自己设一个情绪额度，超了就停，那不是冷漠。'],
+          line:'你值得有一个也能当树洞的人。'},
+        '010':{name:'共鸣者',tag:'被动 · 情感 · 广度',
+          teaser:'你温和、好相处，不争不抢，但离开你之后大家会说"那个人挺好的"。',
+          role:'你是关系里的润滑剂。你不主导，但你在场的时候，气氛会自然地软下来。',
+          s:['情绪稳定，很少给别人添麻烦。',
+             '有分寸感，知道什么时候该退一步。',
+             '没有攻击性，几乎不树敌。'],
+          b:['太容易妥协，久了别人不知道你真正想要什么。',
+             '你不表达需求，于是没人满足你的需求。',
+             '你的"好"太均匀，反而没有记忆点。'],
+          match:'谋士（帮你把想法说清楚）、热源（带你进入更深的连接）',
+          adv:['每次想说「都行」之前，先说出一个你真正想要的。', '找一件能代表你的事，别让人只记住你「人挺好」。', '在一件小事上坚持己见，看看关系到底会不会塌。'],
+          line:'你可以不争，但要让人知道你在哪儿。'},
+        '001':{name:'深潜者',tag:'被动 · 理性 · 深度',
+          teaser:'你很少主动，但你一旦认下一个人，就是很多年。',
+          role:'你的人际关系像深井，不宽，但很深。你不维护表面功夫，也不参加无意义的局。',
+          s:['忠诚度极高，认定了就不轻易变。',
+             '不受气氛影响，判断独立。',
+             '关系质量高，虽然数量少。'],
+          b:['门槛太高，很多可能的朋友在门口就走了。',
+             '你不解释，别人容易误会成高冷或不好相处。',
+             '你把"不需要别人"当铠甲，偶尔会真的孤独。'],
+          match:'聚光者（替你把门打开一点）、树洞（不需要你解释）',
+          adv:['主动解释一次你的沉默，一句「我不是不高兴」就够了。', '每季度认识一个新人，不要求成为朋友。', '允许自己在一个人面前不设防，先试一次。'],
+          line:'你的深度是稀缺的，但要让人有机会走进来。'},
+        '000':{name:'旁观者',tag:'被动 · 理性 · 广度',
+          teaser:'你看得清，也不掺和。谁的事你都知道一点，但你不站队。',
+          role:'你是人群里的观察位。你不抢戏，但你对场上的每个人、每段关系都有自己的判断。',
+          s:['观察力强，能看出别人没说的部分。',
+             '不被情绪带走，判断相对客观。',
+             '不站队，所以各方都愿意跟你说点真话。'],
+          b:['看得太清，容易显得疏离、不好接近。',
+             '很少投入，所以也很难被真正接住。',
+             '你把"看透"当安全感，其实是在保护自己不被卷入。'],
+          match:'热源（把你拉进场）、共鸣者（不逼你表态）',
+          adv:['挑一个局，真的下场，而不是站在边上看。', '把你的观察说出来，你的判断对别人是有价值的。', '允许自己判断错一次，看错人没那么可怕。'],
+          line:'你可以不入戏，但别把自己永远放在观众席。'}
+      }
+    },
+    {
+      id:'love',
+      emoji:'💞',
+      name:'你在关系里是什么角色',
+      sub:'15 题 · 恋爱人格 · 8 种类型',
+      axes:[['主动','被动'],['黏人','独立'],['感性','理性']],
+      qs:[
+        {q:'喜欢一个人，你会——', x:0, a:'主动靠近', b:'等他先表示'},
+        {q:'吵架之后谁先低头——', x:0, a:'通常是我先', b:'等对方来'},
+        {q:'想见面的时候——', x:0, a:'直接说"我想见你"', b:'看他有没有提'},
+        {q:'关系的走向——', x:0, a:'我来推动', b:'顺其自然'},
+        {q:'一天没消息，你——', x:1, a:'会想很多', b:'该干嘛干嘛'},
+        {q:'你理想的相处是——', x:1, a:'天天黏在一起', b:'各有各的空间'},
+        {q:'对方和朋友出去玩没带你——', x:1, a:'有点失落', b:'正好清静'},
+        {q:'你更怕——', x:1, a:'被冷落', b:'被绑住'},
+        {q:'决定要不要在一起，你更靠——', x:2, a:'心动的感觉', b:'合不合适'},
+        {q:'对方犯了错——', x:2, a:'先看态度', b:'先看事实'},
+        {q:'你会因为——', x:2, a:'一个瞬间就沦陷', b:'长期表现才动心'},
+        {q:'分开之后——', x:2, a:'很久缓不过来', b:'难过但能翻篇'},
+        {q:'他三天没找你，你——', x:0, a:'先发消息', b:'继续等着'},
+        {q:'他说想单独出去玩几天——', x:1, a:'心里空落落', b:'正好清静'},
+        {q:'吵架时你更在意——', x:2, a:'他说话的语气', b:'事情的对错'}
+      ],
+      types:{
+        '111':{name:'燃烧者',tag:'主动 · 黏人 · 感性',
+          teaser:'你爱起来是把整个人都投进去的，热得让人招架不住，也让人心疼。',
+          role:'你的爱是高浓度的。你主动、投入、情绪饱满，你相信"爱就要全部给出去"。',
+          s:['敢先开口，也敢先低头，不怕输。',
+             '你的爱有感染力，对方能明确感到被需要。',
+             '投入的时候是真的投入，不敷衍。'],
+          b:['给得太满，对方会有压力，或者习惯性不珍惜。',
+             '情绪跟着对方走，他一句话能决定你一天。',
+             '你把"我为你做了这么多"当筹码，其实是在索取回应。'],
+          match:'守护者（稳得住你的热烈）、清醒派（帮你看清关系）',
+          adv:['把「我为你做了什么」换成「我需要什么」，直接说。', '给自己留一件和对方无关的事，别把全部押在关系上。', '情绪上来时先等二十四小时，再发那段长消息。'],
+          line:'你的爱很贵，别逢人就给满。'},
+        '110':{name:'经营者',tag:'主动 · 黏人 · 理性',
+          teaser:'你谈恋爱像做项目，有计划、有节奏，也会认真经营。',
+          role:'你主动但不失控。你会观察、会调整、会把关系往你想要的方向推，同时你又很需要亲密。',
+          s:['清楚自己要什么，不玩暧昧。',
+             '会解决问题，不是只抱怨。',
+             '关系稳定性高，因为你在主动维护。'],
+          b:['容易把关系变成"管理"，对方会觉得被安排。',
+             '你在意结果，可能忽略对方当下的感受。',
+             '不太示弱，久了对方不知道你也需要被照顾。'],
+          match:'依恋者（愿意被你照顾）、自由派（给你松一口气）',
+          adv:['每周留一次不解决问题的相处，只是待在一起。', '试着说一次「我搞不定」，让对方也有用武之地。', '别把关系当成要优化的项目，有些事就是没效率。'],
+          line:'关系不是项目，有些事不需要优化。'},
+        '101':{name:'自由派',tag:'主动 · 独立 · 感性',
+          teaser:'你爱得热烈，但你不肯被拴住。你要的是并肩，不是捆绑。',
+          role:'你主动、有热情，但保留自己的空间和节奏。你能很快进入一段关系，也能很快抽身。',
+          s:['有生命力，和你在一起不会无聊。',
+             '不查岗、不粘人，给对方空间。',
+             '敢爱敢走，不将就。'],
+          b:['热度来得快去得也快，对方常跟不上。',
+             '你把"自由"当底线，容易在对方需要你的时候缺席。',
+             '你不解释，别人会觉得你不在乎。'],
+          match:'自足者（同频）、守护者（在你飞的时候守着）',
+          adv:['对方需要你时，把「我有事」改成「我晚点来」。', '热情退潮的时候先说清楚，别让人自己猜。', '自由不等于不解释，解释一次能省掉很多误会。'],
+          line:'自由不是不承诺，是承诺了还留有余地。'},
+        '100':{name:'清醒派',tag:'主动 · 独立 · 理性',
+          teaser:'你谈恋爱带脑子，喜欢归喜欢，合不合适是另一回事。',
+          role:'你主动但不盲目。你会评估、会沟通、也会及时止损。你不需要靠一段关系来确认自己的价值。',
+          s:['判断准，不容易被情绪和甜言蜜语带走。',
+             '边界清楚，不会为了爱丢掉自己。',
+             '能理性沟通，吵架时也讲道理。'],
+          b:['太清醒，对方会觉得你不够爱。',
+             '你习惯分析，容易错过那些"不讲道理但很真"的瞬间。',
+             '撤退得快，可能没给对方也给自己一个机会。'],
+          match:'燃烧者（帮你体验失控）、经营者（同频）',
+          adv:['允许自己做一次「不划算」的决定。', '说完分析之前，先说你自己的感受。', '别急着止损，多给对方一次把话说完的机会。'],
+          line:'清醒是优点，但爱需要一点不理智。'},
+        '011':{name:'依恋者',tag:'被动 · 黏人 · 感性',
+          teaser:'你很需要被爱，也很容易不安。你不是作，你只是怕失去。',
+          role:'你的爱是等待型的。你不主动追，但一旦进入关系，你会把对方当成世界的中心。',
+          s:['专一、投入，愿意为关系让步。',
+             '敏感，能察觉对方情绪的细微变化。',
+             '你的温柔是真的，不掺算计。'],
+          b:['安全感建立在对方身上，他一冷你就塌。',
+             '不敢说需求，只用情绪表达，对方常常猜不到。',
+             '把"他不爱我了"当默认假设，反复验证，把关系推远。'],
+          match:'守护者（稳定的回应能治你）、清醒派（帮你把地基挪回自己身上）',
+          adv:['把安全感的地基从「他回不回」挪到「我今天做了什么」。', '想要什么直接说，别用情绪逼对方猜。', '每次想验证「他还爱不爱我」时，先去做一件自己的事。'],
+          line:'你要的不是更多保证，是自己的一点底气。'},
+        '010':{name:'守护者',tag:'被动 · 黏人 · 理性',
+          teaser:'你不说漂亮话，但你会在。你的爱是长期的、稳定的、不出声的。',
+          role:'你是关系里的地基。你不浪漫，但你可靠；你不主动表白，但你会一直做。',
+          s:['稳定，情绪不外溢，对方在你身边会安心。',
+             '用行动表达，答应的事一定做到。',
+             '有耐心，能陪一个人走很长。'],
+          b:['太安静，对方可能感觉不到被爱。',
+             '不主动争取，容易被当成"备选"。',
+             '把委屈咽下去，攒到某天一次性爆发。'],
+          match:'燃烧者（替你把爱说出来）、依恋者（需要你的稳定）',
+          adv:['每天说一句「我在乎你」，行动之外还需要语言。', '委屈当场说，别攒着等一次总爆发。', '主动争取一次，别默认自己会被留下。'],
+          line:'你的爱需要被说出来，否则只有你自己知道。'},
+        '001':{name:'疏离者',tag:'被动 · 独立 · 感性',
+          teaser:'你心里戏很多，但你不说。你想靠近，又怕被看穿。',
+          role:'你是那种"看起来无所谓，其实很在意"的人。你不主动，也不太会表达，但你的感受一点都不少。',
+          s:['不给人压力，相处起来轻松。',
+             '情感很深，只是不挂在嘴上。',
+             '尊重边界，不会侵入对方。'],
+          b:['你不说，对方只能靠猜，猜错就散了。',
+             '用"没关系"掩盖在意，久了真的没关系了。',
+             '把独立当铠甲，其实是在等人主动。'],
+          match:'燃烧者（会一直敲你的门）、经营者（愿意读懂你）',
+          adv:['把「没关系」换成「其实我有点在意」。', '想联系就联系，别等一个完美的理由。', '允许自己被看穿一次，那不是失控。'],
+          line:'你不说，别人就真的不知道。'},
+        '000':{name:'自足者',tag:'被动 · 独立 · 理性',
+          teaser:'你不着急，也不将就。一个人也过得挺好，所以你不肯随便开始。',
+          role:'你不需要靠关系活着。你观察、评估，觉得对了才动，动了也很克制。',
+          s:['情绪自足，不会因为单身就慌。',
+             '标准清楚，不容易被消耗。',
+             '理智，关系里的账算得明白。'],
+          b:['门槛高，可能错过一些"不完美但很好"的人。',
+             '太能自处，对方会觉得"你好像不需要我"。',
+             '习惯后退一步观察，退着退着就出了局。'],
+          match:'自由派（同频）、依恋者（让你体验被需要）',
+          adv:['试着先靠近再评估，而不是先评估再靠近。', '让对方帮你一件小事，关系是从欠人情开始的。', '标准可以留着，但别把它当挡箭牌。'],
+          line:'你不需要一个人来完整你，但你可以允许一个人靠近。'}
+      }
+    },
+    {
+      id:'work',
+      emoji:'💼',
+      name:'你在职场里是什么角色',
+      sub:'15 题 · 职场人格 · 8 种类型',
+      axes:[['掌控','配合'],['任务','关系'],['求变','守成']],
+      qs:[
+        {q:'领导问"这项目谁牵头"，你会——', x:0, a:'我先说我来', b:'先看有没有更合适的人'},
+        {q:'你更受不了哪种领导——', x:0, a:'决策慢、什么都开会', b:'独断、不听人说话'},
+        {q:'汇报时你更习惯——', x:0, a:'讲结论和下一步', b:'讲过程和大家的配合'},
+        {q:'饭局上你通常是——', x:0, a:'主动起话题、张罗', b:'接话、配合气氛'},
+        {q:'同事把你的功劳说成他的，你会——', x:1, a:'当场把事实摆清楚', b:'私下找机会把关系捋顺'},
+        {q:'有人拖后腿，你会——', x:1, a:'拆细任务，定死节点', b:'先聊一次，看有没有难处'},
+        {q:'你最擅长的说服方式是——', x:1, a:'摆数据和逻辑', b:'讲感受和共同利益'},
+        {q:'同事的方案有明显漏洞，你会——', x:1, a:'直接指出来，就事论事', b:'先肯定，再私下提'},
+        {q:'公司要上新系统，你——', x:2, a:'主动去试，出问题再说', b:'等别人踩完坑再上'},
+        {q:'三年后你希望自己——', x:2, a:'在做一件没人做过的事', b:'把一件事做到极致稳定'},
+        {q:'哪种情况更让你焦虑——', x:2, a:'事情停在原地没进展', b:'事情刚起步还没跑稳'},
+        {q:'换工作你最看重——', x:2, a:'有没有成长空间和新东西', b:'团队稳不稳、会不会天天变'},
+        {q:'群里讨论半天没结论，你——', x:0, a:'直接给方案', b:'等有人拍板'},
+        {q:'同事加班到很晚，你——', x:1, a:'提醒他明天要交的东西', b:'问他要不要一起吃点'},
+        {q:'公司要换办公地点——', x:2, a:'有点兴奋', b:'有点烦'}
+      ],
+      types:{
+        '111':{name:'破局者',tag:'掌控 · 任务 · 求变',
+          teaser:'你是那种"别人还在讨论，你已经在做"的人。团队卡住的时候，第一个站出来拍板的多半是你。',
+          role:'你不是维持局面的人，你是把局面打开的人。你的价值集中在两个节点：从0到1，以及从卡住到重新动起来。一旦事情进入平稳期，你的注意力会自动转向下一个目标。',
+          s:['决策快，不怕背责任——别人还在权衡，你已经把第一版做出来了。',
+             '对新鲜事物有天然的敏感度，愿意用试错换信息。',
+             '能把一句模糊的"我们得做点什么"，拆成今天就能动手的三件事。'],
+          b:['你嫌慢，但很多事就是快不了。你容易把队友当成执行工具，久了没人愿意跟你说真话。',
+             '你换方向的速度常常超过团队跟上的速度，最后变成你一个人在跑。',
+             '你擅长开局，不擅长收尾。烂尾的项目会悄悄消耗你的口碑。'],
+          match:'定盘星（你开的口子需要人守住）、守夜人（细节和情绪都有人兜底）',
+          adv:['每个项目给自己配一个「收尾搭档」，别指望自己善终。', '换方向前先跟团队同步一次，别让他们追着跑。', '学会在会议上听完再拍板，快不等于对。'],
+          line:'你缺的不是冲劲，是一个能替你收尾的人。'},
+        '110':{name:'掌舵人',tag:'掌控 · 任务 · 守成',
+          teaser:'你不一定话最多，但事情最后往往是按你的版本定的。团队乱的时候，你就是那个秩序。',
+          role:'你是把船稳住的人。越是混乱的时候，别人越会下意识看你的反应——你稳，团队就稳。这份定力是稀缺资源，也是你被信任的根本原因。',
+          s:['边界清楚，知道什么该做什么不该做，不会什么都接。',
+             '抗压强。别人慌的时候，你反而会更冷静地排优先级。',
+             '对结果负责，出了问题不甩锅——这一点让上级很放心。'],
+          b:['你对"不确定"的容忍度偏低，容易把新机会直接归类成风险。',
+             '你习惯自己扛，别人插不上手，团队里长不出第二个能顶事的人。',
+             '你会不自觉地把"标准"当成"评价人"，让身边的人有压力。'],
+          match:'点火者（帮你打开新局面）、连接者（帮你软化关系）',
+          adv:['每季度做一件没把握的事，保住对不确定的耐受力。', '主动交出去一件事，哪怕对方做得不如你。', '评价事情时先说事实再说标准，别让人以为在评价他。'],
+          line:'你最大的风险不是做错，是只做"对的"。'},
+        '101':{name:'点火者',tag:'掌控 · 关系 · 求变',
+          teaser:'你是那种一开口就能让人想动起来的人，虽然有时候大家也不太清楚要动去哪。',
+          role:'你的天赋是把人的情绪点着。团队没劲、项目卡死、气氛沉闷的时候，你是那个能重新点火的人。这种能力很难被培训出来，也很难被替代。',
+          s:['感染力强，能让人愿意跟着你干，而不只是听你指挥。',
+             '对人有直觉，能感觉到谁缺什么、谁在硬撑。',
+             '敢站到台前，不怕被看见，也不怕被评价。'],
+          b:['你点得快，灭得也快。热情过去之后，留下一群被点燃又冷掉的人。',
+             '你容易被"被需要"的感觉绑架，答应太多，最后交付打折。',
+             '你不喜欢做那些没人看见的活，但那些活恰恰决定事情成不成。'],
+          match:'定盘星（把你的火变成炉子）、探路者（给你真东西去烧）',
+          adv:['每次点火后，写下三个能落地的动作再散会。', '答应之前先看日程，少接一半，交付率反而更高。', '找一个人替你盯细节，别让热情死在执行上。'],
+          line:'你的热情值钱，但只有配上交付才值钱。'},
+        '100':{name:'主心骨',tag:'掌控 · 关系 · 守成',
+          teaser:'团队里那个"有他在就不会散"的人，通常是你。',
+          role:'你是关系的中心，也是默认的调停者。很多事不是制度推动的，是你在中间推动的。你不在的时候，沟通成本会明显上升——只是很少有人意识到这一点。',
+          s:['信任度高，别人愿意跟你说真话，包括那些不会写进汇报里的话。',
+             '能协调，把对立的两边拉到一张桌上，找到彼此都能接受的版本。',
+             '情绪稳，不外溢——这在团队里是一种很贵的品质。'],
+          b:['你太顾全，容易把"和气"本身当成目标，忘了和气是为了成事。',
+             '你不爱起冲突，问题被一路拖着，拖到不可收拾才不得不处理。',
+             '你容易被当成情绪垃圾桶，别人倒完就走了，你还要消化很久。'],
+          match:'破局者（替你说出你不好说的话）、点火者（带来外部能量）',
+          adv:['每周至少做一次不受欢迎的决定，和气不是目标。', '问题在还小的时候就说出来，别拖到必须处理。', '学会说「我现在没空听」，别当所有人的垃圾桶。'],
+          line:'你可以维护关系，但别用关系替代决定。'},
+        '011':{name:'探路者',tag:'配合 · 任务 · 求变',
+          teaser:'你不抢话，但你说的时候，通常是别人没想到的那一层。',
+          role:'你是用作品说话的人。安静，但专业度是你的武器。你不靠音量获得位置，靠的是"这个东西确实只有你能做出来"。',
+          s:['学得快，能自己啃下难的东西，不需要有人手把手教。',
+             '判断独立，不轻易被会议上的气氛带走。',
+             '交付质量高，靠得住——这在长期合作里是最硬的通货。'],
+          b:['你不主动说，好想法经常被别人先讲出来，然后变成别人的功劳。',
+             '你对"不专业的人"耐性偏低，容易冷掉，冷掉之后别人也懒得再问你。',
+             '你会把"被忽视"合理化，理解成"我不需要表达"，这是自我设限。'],
+          match:'点火者（把你的东西讲出去）、主心骨（帮你打通关系）',
+          adv:['每次做完东西主动讲一次，讲比做更容易被看见。', '每个月在工作群里发一次你的判断，哪怕只有三行。', '对不专业的人，把「这不行」换成「我们这样改」。'],
+          line:'你的问题从来不是能力，是可见度。'},
+        '010':{name:'定盘星',tag:'配合 · 任务 · 守成',
+          teaser:'你是那种交给你就基本不用再问的人。这既是你的勋章，也是你的天花板。',
+          role:'你是团队的底座。所有看起来光鲜的东西，底下都有你。你不在的时候，问题不会立刻出现，但会在两周后集中爆发——那时候大家才会想起你。',
+          s:['可靠到可以托付，长期不掉链子，这在职场里非常稀缺。',
+             '细节敏感，能发现别人漏掉的坑，而且往往提前就处理掉了。',
+             '情绪稳定，不制造额外的沟通成本。'],
+          b:['你接得太多，别人默认你不会有意见，于是越来越多的活流向你。',
+             '你很少争，所以涨薪、晋升、露脸的机会常常轮不到你。',
+             '你怕出错，因此错过了一些本来该冒的险——而那些险往往才是分水岭。'],
+          match:'破局者（替你去开路）、点火者（把你拉上台）',
+          adv:['接活之前先问「这件事谁负责」，别默认是你。', '每季度主动提一次加薪或要资源，不开口就不会有。', '挑一件有风险的事做一次，别让「稳」变成唯一选项。'],
+          line:'可靠不该是免费的。'},
+        '001':{name:'连接者',tag:'配合 · 关系 · 求变',
+          teaser:'你是那种和谁都能聊两句的人，信息总在你这里汇合。',
+          role:'你的位置在人和人之间。你不一定是最强的那个，但你是最清楚"谁强、谁需要什么、谁能和谁合作"的那个。这是信息优势，也是协调优势。',
+          s:['社交直觉好，能快速读出一个房间的气氛和权力结构。',
+             '跨界能力强，能把不相干的人和事连起来，长出新的可能。',
+             '适应力强，换个环境很快就能融进去。'],
+          b:['你兴趣广但都不深，容易停在"什么都懂一点"的位置上。',
+             '你不喜欢被固定，长期项目容易中途掉线，别人不敢把重担交给你。',
+             '你在意别人怎么看你，会为了合群而让步，让到最后自己不舒服。'],
+          match:'探路者（给你深度）、掌舵人（给你结构）',
+          adv:['挑一个领域扎下去，做出一个能署名上名字的东西。', '长期项目里给自己定一个不能中途退的节点。', '别为了合群让步，让一次就会被默认可以让。'],
+          line:'你缺的不是人脉，是一件能让人记住你的事。'},
+        '000':{name:'守夜人',tag:'配合 · 关系 · 守成',
+          teaser:'你是那种默默把气氛和细节都照顾到的人，很少有人知道你做了多少。',
+          role:'你让一个团队像"家"而不是"工地"。这份价值很少被写进 KPI，但一旦你离开，所有人都会感觉到——只是那时候已经晚了。',
+          s:['共情强，能接住别人的情绪，让人愿意在你面前卸下防备。',
+             '有耐心，能长期做那些重复但重要的事，不觉得委屈。',
+             '忠诚，认定了就不轻易走——在流动率高的行业里，这是稀缺品。'],
+          b:['你太不争，功劳常常被默认归到别人头上，久了会积怨。',
+             '你不擅长拒绝，边界一再后退，退到最后自己都找不到位置。',
+             '你把"被需要"当成安全感，容易困在一段持续消耗你的关系或岗位里。'],
+          match:'破局者（替你把边界立起来）、定盘星（和你节奏一致）',
+          adv:['每次帮完忙，明确说出你做了什么，别让它默认归零。', '练习拒绝：先说「我看看时间」，再决定。', '把「被需要」和「被尊重」分开，前者不等于后者。'],
+          line:'照顾别人之前，先把自己算进去。'}
+      }
+    }
+  ];
+
+  var AL = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  function ck(s){
+    var h = 17, i, k;
+    for(i=0;i<s.length;i++){
+      k = AL.indexOf(s.charAt(i));
+      if(k < 0) return '';
+      h = (h*33 + k + i*7) % 32;
+    }
+    return AL.charAt(h);
+  }
+  function validCode(c){
+    c = String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(c.length !== 7 || c.slice(0,2) !== 'RY') return false;
+    var body = c.slice(2,6), i;
+    for(i=0;i<body.length;i++){ if(AL.indexOf(body.charAt(i)) < 0) return false; }
+    return c.charAt(6) === ck(body);
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var homeEl = $('home'), quizEl = $('quiz'), resultEl = $('result'), pf = $('pf');
+  var curTest = null, idx = 0, answers = [];
+
+  if(navigator.userAgent.toLowerCase().indexOf('micromessenger') > -1){
+    $('wxbar').classList.remove('hide');
+  }
+
+  function setProgress(p){ pf.style.width = Math.max(0, Math.min(100, p)) + '%'; }
+
+  function renderHome(){
+    var list = $('testList');
+    list.innerHTML = '';
+    TESTS.forEach(function(t){
+      var b = document.createElement('button');
+      b.className = 'testcard';
+      b.innerHTML = '<div class="tc-emoji">' + t.emoji + '</div>' +
+        '<div class="tc-body"><div class="tc-name">' + t.name + '</div>' +
+        '<div class="tc-sub">' + t.sub + '</div></div>' +
+        '<div class="tc-arrow">›</div>';
+      b.addEventListener('click', function(){ startTest(t); });
+      list.appendChild(b);
+    });
+    homeEl.classList.remove('hide');
+    quizEl.classList.add('hide');
+    resultEl.classList.add('hide');
+    $('foot').classList.remove('hide');
+    setProgress(0);
+  }
+
+  function startTest(t){
+    curTest = t; idx = 0; answers = [];
+    homeEl.classList.add('hide');
+    resultEl.classList.add('hide');
+    quizEl.classList.remove('hide');
+    $('foot').classList.add('hide');
+    window.scrollTo(0,0);
+    renderQ();
+  }
+
+  function renderQ(){
+    var q = curTest.qs[idx];
+    $('qnum').textContent = (idx+1) + ' / ' + curTest.qs.length;
+    $('qtext').textContent = q.q;
+    setProgress(idx / curTest.qs.length * 100);
+
+    var box = $('opts');
+    box.innerHTML = '';
+    [['a', q.a], ['b', q.b]].forEach(function(pair){
+      var btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = '<span class="lt">' + (pair[0] === 'a' ? 'A' : 'B') + '</span><span>' + pair[1] + '</span>';
+      btn.addEventListener('click', function(){ pick(pair[0]); });
+      box.appendChild(btn);
+    });
+    quizEl.classList.remove('fade-in');
+    void quizEl.offsetWidth;
+    quizEl.classList.add('fade-in');
+  }
+
+  function pick(side){
+    answers[idx] = side;
+    idx++;
+    if(idx < curTest.qs.length){ renderQ(); } else { showResult(); }
+  }
+
+  function goBack(){
+    if(idx === 0){ renderHome(); return; }
+    idx--;
+    answers.length = idx;
+    renderQ();
+  }
+
+  function calc(){
+    var n = curTest.axes.length;
+    var cnt = [], bits = '', pct = [];
+    for(var ax=0; ax<n; ax++){ cnt.push([0,0]); }
+
+    curTest.qs.forEach(function(q, i){
+      cnt[q.x][answers[i] === 'a' ? 0 : 1]++;
+    });
+
+    // 平局时取该维度最后一题的选择（更贴近第一反应）
+    var lastQ = {};
+    curTest.qs.forEach(function(q, i){ lastQ[q.x] = i; });
+
+    for(var ax2=0; ax2<n; ax2++){
+      var l = cnt[ax2][0], r = cnt[ax2][1], total = l + r;
+      var bit;
+      if(l === r){
+        bit = (answers[lastQ[ax2]] === 'a') ? 1 : 0;
+      } else {
+        bit = l > r ? 1 : 0;
+      }
+      bits += bit;
+      pct.push(total ? Math.round(l / total * 100) : 50);
+    }
+    return { code: bits, pct: pct };
+  }
+
+  function axisHTML(ax, pctVal){
+    var lab = curTest.axes[ax];
+    var l = pctVal, r = 100 - pctVal;
+    return '<div class="axis">' +
+      '<div class="axis-top"><span>' + lab[0] + ' ' + l + '%</span>' +
+      '<span>' + r + '% ' + lab[1] + '</span></div>' +
+      '<div class="bar"><div class="fill" style="width:' + l + '%"></div></div>' +
+    '</div>';
+  }
+
+  function reportHTML(t){
+    var s = t.s.map(function(v){ return '<li>' + v + '</li>'; }).join('');
+    var b = t.b.map(function(v){ return '<li>' + v + '</li>'; }).join('');
+    var a = (t.adv || []).map(function(v){ return '<li>' + v + '</li>'; }).join('');
+    return '<div class="report">' +
+      '<h3>你在这件事里的真实位置</h3><p>' + t.role + '</p>' +
+      '<h3>你的三个优势</h3><ul>' + s + '</ul>' +
+      '<h3>三个容易被忽略的盲点</h3><ul>' + b + '</ul>' +
+      '<h3>最合拍的人</h3><p>' + t.match + '</p>' +
+      '<h3>接下来你可以做的三件事</h3><ol class="advlist">' + a + '</ol>' +
+      '<div class="quotebox"><span>「' + t.line + '」</span></div>' +
+    '</div>';
+  }
+
+  function storageKey(){ return 'ry_unlocked_' + curTest.id; }
+  function isUnlocked(){
+    try{ return localStorage.getItem(storageKey()) === '1'; }catch(e){ return false; }
+  }
+
+  function showResult(){
+    setProgress(100);
+    quizEl.classList.add('hide');
+    resultEl.classList.remove('hide');
+    $('foot').classList.remove('hide');
+
+    var r = calc(), t = curTest.types[r.code];
+    var unlocked = isUnlocked();
+    var html = '';
+    html += '<div class="typecode">' + curTest.name + '</div>';
+    html += '<h1 class="typename">' + t.name + '</h1>';
+    html += '<div class="tagline">' + t.tag + '</div>';
+    html += '<p class="teaser">' + t.teaser + '</p>';
+
+    var axesHTML = '';
+    for(var i=0;i<curTest.axes.length;i++){ axesHTML += axisHTML(i, r.pct[i]); }
+    html += '<div class="axes">' + axesHTML + '</div>';
+    html += '<div class="divider">完 整 报 告</div>';
+
+    if(unlocked){
+      html += reportHTML(t);
+    } else {
+      html += '<div class="preview">' + reportHTML(t) + '</div>';
+      html += '<div class="unlock"><div class="unlock-inner">' +
+                '<div class="lockrow">🔒 解锁你的完整报告</div>' +
+                '<p>输入激活码（购买后由卖家提供）</p>' +
+                '<div class="codebox">' +
+                  '<input id="codeInput" placeholder="RY-XXXX-XX" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+                  '<button id="unlockBtn">解锁</button>' +
+                '</div>' +
+                '<p class="err" id="codeErr"></p>' +
+              '</div></div>';
+    }
+
+    html += '<button class="again" id="againBtn">重新测一次</button>';
+    html += '<button class="again" id="homeBtn" style="margin-top:10px">← 换一个测试</button>';
+    resultEl.innerHTML = html;
+
+    if(!unlocked){
+      $('unlockBtn').addEventListener('click', doUnlock);
+      $('codeInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') doUnlock(); });
+    }
+    $('againBtn').addEventListener('click', function(){ startTest(curTest); });
+    $('homeBtn').addEventListener('click', renderHome);
+    window.scrollTo(0,0);
+  }
+
+  function doUnlock(){
+    var input = $('codeInput'), err = $('codeErr');
+    if(validCode(input.value)){
+      try{ localStorage.setItem(storageKey(),'1'); }catch(e){}
+      showResult();
+    } else {
+      err.textContent = '激活码无效，请检查后重试，或联系卖家';
+      input.focus();
+    }
+  }
+
+  $('backBtn').addEventListener('click', goBack);
+  renderHome();
+})();
+</script>
+</body>
+</html>
+
+
+
